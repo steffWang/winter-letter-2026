@@ -273,6 +273,10 @@
   .card-foot i{display:block;flex:1;height:1px;margin:0 13px;background:linear-gradient(90deg,transparent,rgba(138,112,70,.35),transparent)}
   .message-card.is-finale .card-title{color:#8a6333}
   .message-card.is-finale .card-quote{min-height:93px}
+  .card-signature{
+    display:inline-block;margin-top:5px;font-family:"Kaiti SC","STKaiti","Songti SC",Georgia,serif;
+    font-size:.86em;line-height:1.35;letter-spacing:.08em;color:#8a6333;font-weight:600;white-space:nowrap;
+  }
   /* 普通礼物密语卡：只显示密语正文，不显示礼物名称或其它可见文字 */
   .message-card.is-secret{
     display:flex;align-items:center;min-height:190px;padding:42px 27px 26px;
@@ -617,7 +621,7 @@
     ],
     finale: {
       title: '五份礼物，同一句话',
-      text: '“宝宝，一周年快乐，圣诞快乐。<br>以后也请继续让我<br><b>陪着你，照顾你</b>。<br>谢谢你出现在我的生命里。”'
+      text: '“宝宝，一周年快乐，圣诞快乐。<br>以后也请继续让我<br><b>陪着你，照顾你</b>。<br>谢谢你出现在我的生命里。”<br><span class="card-signature">——From你的中宝</span>'
     }
   };
 
@@ -1836,11 +1840,17 @@
       .split(/<br\s*\/?>/i)
       .map((line) => line.replace(/<[^>]+>/g, '').replace(/[“”]/g, '').trim())
       .filter(Boolean);
+    const signatureIndex = noteLines.findIndex((line) => line.indexOf('——From') === 0);
+    const signatureLine = signatureIndex >= 0 ? noteLines[signatureIndex] : '';
+    const mainNoteLines = noteLines.filter((_, index) => index !== signatureIndex);
     const lineY = [1592, 1682, 1782, 1880];
-    const noteSvg = noteLines.slice(0, 4).map((line, i) => {
+    const noteSvg = mainNoteLines.slice(0, 4).map((line, i) => {
       const highlight = /陪着你|照顾你/.test(line);
       return '<text x="585" y="' + lineY[i] + '" text-anchor="middle" font-family="Songti SC, STSong, Noto Serif SC, serif" font-size="' + (highlight ? 53 : 46) + '" font-weight="' + (highlight ? 600 : 500) + '" letter-spacing="2.8" fill="' + (highlight ? 'url(#posterGold)' : '#fff5e3') + '">' + xmlEscape(line) + '</text>';
     }).join('');
+    const signatureSvg = signatureLine
+      ? '<text x="918" y="1996" text-anchor="end" font-family="Kaiti SC, STKaiti, Songti SC, Georgia, serif" font-size="42" font-weight="600" letter-spacing="2.4" fill="url(#posterGold)">' + xmlEscape(signatureLine) + '</text>'
+      : '';
 
     const positions = [
       [265, 800], [790, 1080], [910, 780], [400, 1125], [595, 940]
@@ -1874,6 +1884,7 @@
         '<g opacity=".58"><path d="M238 1398H520" stroke="url(#posterGold)" stroke-width="2"/><path d="M650 1398H932" stroke="url(#posterGold)" stroke-width="2"/><path d="M585 1388l10 10-10 10-10-10z" fill="#e7c47c"/></g>' +
         '<text x="585" y="1484" text-anchor="middle" font-family="Avenir Next, Helvetica Neue, sans-serif" font-size="23" font-weight="600" letter-spacing="7" fill="#e7c47c">A NOTE FOR YOU</text>' +
         noteSvg +
+        signatureSvg +
         // 页脚
         '<g transform="translate(585 2190)" opacity=".8"><path d="M0-18L15 0 0 18-15 0Z" fill="none" stroke="#e7c47c" stroke-width="2"/><circle cx="0" cy="0" r="4" fill="#e7c47c"/><path d="M-58 0H-27M27 0H58" stroke="#e7c47c" stroke-width="1.6"/></g>' +
         '<text x="585" y="2286" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="25" letter-spacing="7" fill="#e7c47c">OUR FIRST ANNIVERSARY</text>' +
