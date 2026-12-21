@@ -2,8 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071411">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="给小怡宝的礼物">
+<meta name="application-name" content="给小怡宝的周年礼物">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11,6 +18,8 @@
 <title>给小怡宝的周年礼物🎁</title>
 <style>
   :root{
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
     --ink:#071411;
     --pine:#0d2c25;
     --pine-2:#19473c;
@@ -61,7 +70,7 @@
 
   /* 顶部与标题 */
   .header{
-    position:absolute;z-index:10;left:24px;right:24px;top:calc(env(safe-area-inset-top,0px) + 21px);
+    position:absolute;z-index:10;left:24px;right:24px;top:max(21px,calc(var(--safe-top) + 10px));
     display:flex;align-items:center;justify-content:space-between;pointer-events:none;
   }
   .brand{display:flex;align-items:center;gap:9px;color:var(--gold-soft);letter-spacing:.2em;font-size:8px;font-weight:600;white-space:nowrap}
@@ -94,7 +103,7 @@
   @keyframes musicBar{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1.45)}}
 
   .hero{
-    position:absolute;z-index:10;left:27px;top:calc(env(safe-area-inset-top,0px) + 67px);width:380px;max-width:calc(100% - 54px);
+    position:absolute;z-index:10;left:27px;top:max(67px,calc(var(--safe-top) + 52px));width:380px;max-width:calc(100% - 54px);
     pointer-events:none;
   }
   .eyebrow{display:flex;align-items:center;gap:9px;color:var(--gold);font-size:7.5px;letter-spacing:.22em;font-weight:600;margin:0 0 10px}
@@ -122,7 +131,7 @@
 
   /* 圣诞树舞台 */
   .tree-stage{
-    position:absolute;z-index:4;left:50%;top:clamp(218px,25.5vh,240px);width:min(112vw,540px);aspect-ratio:700/880;
+    position:absolute;z-index:4;left:50%;top:calc(var(--safe-top) + clamp(218px,25.5vh,240px));width:min(112vw,540px);aspect-ratio:700/880;
     transform:translateX(-50%);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;
   }
   .tree-stage.dragging{cursor:grabbing}
@@ -187,7 +196,7 @@
 
   /* 底部提示 */
   .bottom-note{
-    position:absolute;z-index:12;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);
+    position:absolute;z-index:12;left:24px;right:24px;bottom:calc(var(--safe-bottom) + 20px);
     display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;color:rgba(250,239,218,.7);
   }
   .swipe-line{display:flex;align-items:center;gap:9px;font-size:9px;font-weight:500;letter-spacing:.18em;color:var(--gold-soft);text-shadow:0 2px 12px rgba(0,0,0,.45)}
@@ -203,7 +212,7 @@
   /* 密语弹层 */
   .dialog-backdrop{
     position:absolute;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;
-    padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));
+    padding:16px 16px calc(16px + var(--safe-bottom));
     background:linear-gradient(180deg,rgba(3,12,10,.2) 0%,rgba(3,12,10,.5) 45%,rgba(2,10,8,.82) 100%);
     opacity:0;visibility:hidden;pointer-events:none;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);
     transition:opacity .34s ease,visibility 0s linear .42s,backdrop-filter .4s ease;
@@ -294,15 +303,15 @@
     .message-card{padding-left:22px;padding-right:22px}
   }
   @media (max-height:790px){
-    .header{top:calc(env(safe-area-inset-top,0px) + 15px)}
-    .hero{top:calc(env(safe-area-inset-top,0px) + 53px)}
+    .header{top:max(15px,calc(var(--safe-top) + 8px))}
+    .hero{top:max(53px,calc(var(--safe-top) + 44px))}
     .eyebrow{margin-bottom:8px}
     h1{font-size:clamp(32px,8.7vw,36px)}
     .lede{margin-top:8px;line-height:1.55}
-    .tree-stage{top:clamp(188px,26.2vh,208px)}
-    .bottom-note{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+    .tree-stage{top:calc(var(--safe-top) + clamp(188px,26.2vh,208px))}
+    .bottom-note{bottom:calc(var(--safe-bottom) + 10px)}
     .bottom-note small{display:none}
-    .dialog-backdrop{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+    .dialog-backdrop{padding:10px 12px calc(10px + var(--safe-bottom))}
     .message-card{min-height:214px;padding:20px 22px 13px}
     .message-card.is-secret{min-height:174px;padding:38px 22px 22px}
     .message-card.is-secret .secret-emoji{top:-25px;width:46px;height:46px;font-size:25px}
@@ -313,9 +322,9 @@
   }
   @media (max-height:690px){
     .app{min-height:0}
-    .hero{top:calc(env(safe-area-inset-top,0px) + 45px)}
+    .hero{top:max(45px,calc(var(--safe-top) + 38px))}
     .lede{display:none}
-    .tree-stage{top:174px;width:min(94vw,410px)}
+    .tree-stage{top:calc(var(--safe-top) + 174px);width:min(94vw,410px)}
     .bottom-note{display:none}
     .message-card{min-height:190px;padding-top:16px}
     .message-card.is-secret{min-height:164px;padding:36px 21px 21px}
@@ -1706,6 +1715,13 @@
   buildSnow();
   syncLayout();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestSync);
+
+  // 添加到主屏幕后以独立全屏 App 运行，并在断网时也能打开。
+  if ((location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 })();
 </script>
 </body>
