@@ -249,6 +249,23 @@
 
   let activeTimelineLiveNo = 0;
   let timelineLiveTimer = 0;
+  const liveBlobUrls = new Map();
+  const liveBlobRequests = new Map();
+  function getLiveBlobUrl(src) {
+    if (liveBlobUrls.has(src)) return Promise.resolve(liveBlobUrls.get(src));
+    if (liveBlobRequests.has(src)) return liveBlobRequests.get(src);
+    const request = fetch(src, { cache: 'force-cache' })
+      .then(res => { if (!res.ok) throw new Error('live fetch ' + res.status); return res.blob(); })
+      .then(blob => {
+        const typed = blob.type === 'video/mp4' ? blob : blob.slice(0, blob.size, { type: 'video/mp4' });
+        const url = URL.createObjectURL(typed);
+        liveBlobUrls.set(src, url);
+        return url;
+      })
+      .finally(() => liveBlobRequests.delete(src));
+    liveBlobRequests.set(src, request);
+    return request;
+  }
 
   function stopTimelineLive() {
     if (timelineLiveTimer) { clearTimeout(timelineLiveTimer); timelineLiveTimer = 0; }
@@ -276,22 +293,25 @@
     const video = entry.querySelector('.entry-live-video');
     if (!mat || !video || !video.dataset.src) return;
     activeTimelineLiveNo = no;
-    video.src = video.dataset.src;
-    video.muted = true;
-    video.playsInline = true;
-    video.load();
-    timelineLiveTimer = window.setTimeout(() => {
+    getLiveBlobUrl(video.dataset.src).then(url => {
       if (activeTimelineLiveNo !== no || activeView !== 'timeline') return;
-      try { video.currentTime = 0; } catch (err) {}
-      const promise = video.play();
-      const onPlaying = () => {
-        if (activeTimelineLiveNo !== no || activeView !== 'timeline') { video.pause(); return; }
-        mat.classList.add('live-playing');
-        liveRegion.textContent = '滑到第' + no + '张，实况照片开始自动播放。';
-      };
-      if (promise && promise.then) promise.then(onPlaying).catch(() => mat.classList.remove('live-playing'));
-      else onPlaying();
-    }, 220);
+      video.src = url;
+      video.muted = true;
+      video.playsInline = true;
+      video.load();
+      timelineLiveTimer = window.setTimeout(() => {
+        if (activeTimelineLiveNo !== no || activeView !== 'timeline') return;
+        try { video.currentTime = 0; } catch (err) {}
+        const promise = video.play();
+        const onPlaying = () => {
+          if (activeTimelineLiveNo !== no || activeView !== 'timeline') { video.pause(); return; }
+          mat.classList.add('live-playing');
+          liveRegion.textContent = '滑到第' + no + '张，实况照片开始自动播放。';
+        };
+        if (promise && promise.then) promise.then(onPlaying).catch(() => mat.classList.remove('live-playing'));
+        else onPlaying();
+      }, 40);
+    }).catch(() => mat.classList.remove('live-playing'));
   }
 
   function updateTimelineProgress() {
@@ -473,8 +493,10 @@
 
   // ---------- Detail ----------
   let livePlaybackTimer = 0;
+  let liveLoadSeq = 0;
 
   function resetLiveVideo() {
+    liveLoadSeq++;
     if (livePlaybackTimer) { clearTimeout(livePlaybackTimer); livePlaybackTimer = 0; }
     try { detailVideo.pause(); } catch (err) {}
     detailVideo.removeAttribute('src');
@@ -530,11 +552,18 @@
     resetLiveVideo();
     if (p.live) {
       detailLiveChip.hidden = false;
-      detailVideo.src = p.live;
-      detailVideo.muted = true;
-      detailVideo.playsInline = true;
-      detailVideo.load();
-      livePlaybackTimer = window.setTimeout(() => playLiveOnce(no), 420);
+      const seq = ++liveLoadSeq;
+      getLiveBlobUrl(p.live).then(url => {
+        if (seq !== liveLoadSeq || activeView !== 'detail' || currentDetailNo !== no) return;
+        detailVideo.src = url;
+        detailVideo.muted = true;
+        detailVideo.playsInline = true;
+        detailVideo.load();
+        livePlaybackTimer = window.setTimeout(() => playLiveOnce(no), 40);
+      }).catch(() => {
+        detailPhotoShell.classList.remove('video-playing');
+        detailLiveChip.classList.remove('playing');
+      });
       detailBottomHint.textContent = '进入详情自动播放一次实况，轻点照片可重播 · 静音播放';
     }
     [no - 1, no + 1].forEach(n => {

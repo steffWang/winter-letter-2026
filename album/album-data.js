@@ -140,7 +140,7 @@ window.ALBUM_DATA = {
       "chapterStart": 1,
       "chapterEnd": 13,
       "original": "6（25.12.15）第一次单独吃饭.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/06.mp4"
+      "live": "photos/live/06.mp4?v=2"
     },
     {
       "no": 7,
@@ -179,7 +179,7 @@ window.ALBUM_DATA = {
       "chapterStart": 1,
       "chapterEnd": 13,
       "original": "8（25.12.23）陪你做的新美甲.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/08.mp4"
+      "live": "photos/live/08.mp4?v=2"
     },
     {
       "no": 9,
@@ -199,7 +199,7 @@ window.ALBUM_DATA = {
       "chapterStart": 1,
       "chapterEnd": 13,
       "original": "9（25.12.25）正式表白 开启我们的恋爱.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/09.mp4"
+      "live": "photos/live/09.mp4?v=2"
     },
     {
       "no": 10,
@@ -295,7 +295,7 @@ window.ALBUM_DATA = {
       "chapterStart": 14,
       "chapterEnd": 26,
       "original": "14（26.1.17）一起看的第一场雪.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/14.mp4"
+      "live": "photos/live/14.mp4?v=2"
     },
     {
       "no": 15,
@@ -315,7 +315,7 @@ window.ALBUM_DATA = {
       "chapterStart": 14,
       "chapterEnd": 26,
       "original": "15（26.1.19）极寒天气挑战北海.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/15.mp4"
+      "live": "photos/live/15.mp4?v=2"
     },
     {
       "no": 16,
@@ -354,7 +354,7 @@ window.ALBUM_DATA = {
       "chapterStart": 14,
       "chapterEnd": 26,
       "original": "17（26.2.5）两个月补过的一个月快乐！！.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/17.mp4"
+      "live": "photos/live/17.mp4?v=2"
     },
     {
       "no": 18,
@@ -412,7 +412,7 @@ window.ALBUM_DATA = {
       "chapterStart": 14,
       "chapterEnd": 26,
       "original": "20（26.3.2）落地成都！！！.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/20.mp4"
+      "live": "photos/live/20.mp4?v=2"
     },
     {
       "no": 21,
@@ -432,7 +432,7 @@ window.ALBUM_DATA = {
       "chapterStart": 14,
       "chapterEnd": 26,
       "original": "21（26.3.3）人生中第一次金色印象.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/21.mp4"
+      "live": "photos/live/21.mp4?v=2"
     },
     {
       "no": 22,
@@ -490,7 +490,7 @@ window.ALBUM_DATA = {
       "chapterStart": 14,
       "chapterEnd": 26,
       "original": "24（26.3.7）拜拜成都呜呜呜.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/24.mp4"
+      "live": "photos/live/24.mp4?v=2"
     },
     {
       "no": 25,
@@ -529,7 +529,7 @@ window.ALBUM_DATA = {
       "chapterStart": 14,
       "chapterEnd": 26,
       "original": "26（26.3.18)嘿嘿宝宝给我过生日了.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/26.mp4"
+      "live": "photos/live/26.mp4?v=2"
     },
     {
       "no": 27,
@@ -549,7 +549,7 @@ window.ALBUM_DATA = {
       "chapterStart": 27,
       "chapterEnd": 39,
       "original": "27（26.3.25）一起打卡玉渊潭.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/27.mp4"
+      "live": "photos/live/27.mp4?v=2"
     },
     {
       "no": 28,
@@ -607,7 +607,7 @@ window.ALBUM_DATA = {
       "chapterStart": 27,
       "chapterEnd": 39,
       "original": "29（26.4.11）我人生中的第一场演唱会。with怡.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/30.mp4"
+      "live": "photos/live/30.mp4?v=2"
     },
     {
       "no": 31,
@@ -646,7 +646,7 @@ window.ALBUM_DATA = {
       "chapterStart": 27,
       "chapterEnd": 39,
       "original": "31（26.5.14）终于一起去了环球！！.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/32.mp4"
+      "live": "photos/live/32.mp4?v=2"
     },
     {
       "no": 33,
@@ -666,7 +666,7 @@ window.ALBUM_DATA = {
       "chapterStart": 27,
       "chapterEnd": 39,
       "original": "32（26.5.21）怒吵之后收到花 开心的掉眼泪了.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/33.mp4"
+      "live": "photos/live/33.mp4?v=2"
     },
     {
       "no": 34,
@@ -686,7 +686,7 @@ window.ALBUM_DATA = {
       "chapterStart": 27,
       "chapterEnd": 39,
       "original": "33（26.6.6）见你朋友嘻嘻.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/34.mp4"
+      "live": "photos/live/34.mp4?v=2"
     },
     {
       "no": 35,
@@ -725,7 +725,7 @@ window.ALBUM_DATA = {
       "chapterStart": 27,
       "chapterEnd": 39,
       "original": "35（26.6.9）张心怡居然来到了我的小学.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/36.mp4"
+      "live": "photos/live/36.mp4?v=2"
     },
     {
       "no": 37,
@@ -764,7 +764,7 @@ window.ALBUM_DATA = {
       "chapterStart": 27,
       "chapterEnd": 39,
       "original": "37（26.6.21）优衣库或成绝唱.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/38.mp4"
+      "live": "photos/live/38.mp4?v=2"
     },
     {
       "no": 39,
@@ -803,7 +803,7 @@ window.ALBUM_DATA = {
       "chapterStart": 40,
       "chapterEnd": 52,
       "original": "39（26.8.13）拍证件照的小怡（学生妹版）.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/40.mp4"
+      "live": "photos/live/40.mp4?v=2"
     },
     {
       "no": 41,
@@ -861,7 +861,7 @@ window.ALBUM_DATA = {
       "chapterStart": 40,
       "chapterEnd": 52,
       "original": "42（26.9.2）真是太美丽了这个养马岛，咱俩太幸运了🍀.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/43.mp4"
+      "live": "photos/live/43.mp4?v=2"
     },
     {
       "no": 44,
@@ -919,7 +919,7 @@ window.ALBUM_DATA = {
       "chapterStart": 40,
       "chapterEnd": 52,
       "original": "44（26.9.6）超级美丽的小麦岛，拍一万张.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/46.mp4"
+      "live": "photos/live/46.mp4?v=2"
     },
     {
       "no": 47,
@@ -939,7 +939,7 @@ window.ALBUM_DATA = {
       "chapterStart": 40,
       "chapterEnd": 52,
       "original": "45（26.9.6）在小麦岛一起看浪漫的日落～🌄.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/47.mp4"
+      "live": "photos/live/47.mp4?v=2"
     },
     {
       "no": 48,
@@ -959,7 +959,7 @@ window.ALBUM_DATA = {
       "chapterStart": 40,
       "chapterEnd": 52,
       "original": "46（26.9.11）去天津看孙燕姿演唱会啦.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/48.mp4"
+      "live": "photos/live/48.mp4?v=2"
     },
     {
       "no": 49,
@@ -1017,7 +1017,7 @@ window.ALBUM_DATA = {
       "chapterStart": 40,
       "chapterEnd": 52,
       "original": "49（26.12.1）第一次正式给你过生日🎂很有纪念意义的一次.HEIC",
-      "live": "https://cdn.jsdelivr.net/gh/steffWang/winter-letter-2026@main/album/photos/live/51.mp4"
+      "live": "photos/live/51.mp4?v=2"
     },
     {
       "no": 52,
