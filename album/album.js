@@ -212,7 +212,7 @@
           '<button class="entry-photo-mat" type="button" style="height:' + (disp.h + 24).toFixed(1) + 'px" aria-label="查看第' + p.no + '张照片详情：' + p.caption.replace(/"/g, '&quot;') + '">' +
             '<img class="entry-photo-bg" src="' + p.thumb + '" alt="" aria-hidden="true" loading="lazy" decoding="async">' +
             '<img class="entry-photo" src="' + p.thumb + '" width="' + disp.w + '" height="' + disp.h + '" style="width:' + disp.w + 'px;height:' + disp.h + 'px" alt="第' + p.no + '张：' + p.caption.replace(/"/g, '&quot;') + '" loading="lazy" decoding="async">' +
-            (p.live ? '<img class="entry-live-video" alt="" loading="lazy" decoding="async" data-src="' + p.live + '"><span class="entry-live-chip"><i></i>LIVE</span>' : '') +
+            (p.live ? '<video class="entry-live-video" muted playsinline preload="none" data-src="' + p.live + '" aria-hidden="true"></video><span class="entry-live-chip"><i></i>LIVE</span>' : '') +
           '</button>' +
           '<p class="entry-caption">' + p.caption + '</p>' +
         '</div>';
@@ -249,6 +249,23 @@
 
   let activeTimelineLiveNo = 0;
   let timelineLiveTimer = 0;
+  const liveBlobUrls = new Map();
+  const liveBlobRequests = new Map();
+  function getLiveBlobUrl(src) {
+    if (liveBlobUrls.has(src)) return Promise.resolve(liveBlobUrls.get(src));
+    if (liveBlobRequests.has(src)) return liveBlobRequests.get(src);
+    const request = fetch(src, { cache: 'force-cache' })
+      .then(res => { if (!res.ok) throw new Error('live fetch ' + res.status); return res.blob(); })
+      .then(blob => {
+        const typed = blob.type === 'video/mp4' ? blob : blob.slice(0, blob.size, { type: 'video/mp4' });
+        const url = URL.createObjectURL(typed);
+        liveBlobUrls.set(src, url);
+        return url;
+      })
+      .finally(() => liveBlobRequests.delete(src));
+    liveBlobRequests.set(src, request);
+    return request;
+  }
   function stopTimelineLive() {
     if (timelineLiveTimer) { clearTimeout(timelineLiveTimer); timelineLiveTimer = 0; }
     if (!activeTimelineLiveNo) return;
@@ -257,7 +274,11 @@
       const mat = entry.querySelector('.entry-photo-mat');
       const video = entry.querySelector('.entry-live-video');
       if (mat) mat.classList.remove('live-playing');
-      if (video) video.removeAttribute('src');
+      if (video) {
+        try { video.pause(); } catch (err) {}
+        video.removeAttribute('src');
+        try { video.load(); } catch (err) {}
+      }
     }
     activeTimelineLiveNo = 0;
   }
@@ -268,23 +289,28 @@
     const entry = timelineList.querySelector('.timeline-entry[data-no="' + no + '"]');
     if (!entry) return;
     const mat = entry.querySelector('.entry-photo-mat');
-    const img = entry.querySelector('.entry-live-video');
-    const p = photoByNo(no);
-    if (!mat || !img || !img.dataset.src) return;
+    const video = entry.querySelector('.entry-live-video');
+    if (!mat || !video || !video.dataset.src) return;
     activeTimelineLiveNo = no;
-    img.removeAttribute('src');
-    requestAnimationFrame(() => {
+    getLiveBlobUrl(video.dataset.src).then(url => {
       if (activeTimelineLiveNo !== no || activeView !== 'timeline') return;
-      img.src = img.dataset.src;
+      video.src = url;
+      video.muted = true;
+      video.playsInline = true;
+      video.load();
       timelineLiveTimer = window.setTimeout(() => {
         if (activeTimelineLiveNo !== no || activeView !== 'timeline') return;
-        mat.classList.add('live-playing');
-        liveRegion.textContent = '滑到第' + no + '张，实况照片开始自动播放。';
-        timelineLiveTimer = window.setTimeout(() => {
-          if (activeTimelineLiveNo === no) mat.classList.remove('live-playing');
-        }, Math.round(((p && p.liveDuration) || 2.8) * 1000));
+        try { video.currentTime = 0; } catch (err) {}
+        const promise = video.play();
+        const onPlaying = () => {
+          if (activeTimelineLiveNo !== no || activeView !== 'timeline') { video.pause(); return; }
+          mat.classList.add('live-playing');
+          liveRegion.textContent = '滑到第' + no + '张，实况照片开始自动播放。';
+        };
+        if (promise && promise.then) promise.then(onPlaying).catch(() => mat.classList.remove('live-playing'));
+        else onPlaying();
       }, 40);
-    });
+    }).catch(() => mat.classList.remove('live-playing'));
   }
 
   function updateTimelineProgress() {
@@ -466,12 +492,14 @@
 
   // ---------- Detail ----------
   let livePlaybackTimer = 0;
+  let liveLoadSeq = 0;
 
   function resetLiveVideo() {
+    liveLoadSeq++;
     if (livePlaybackTimer) { clearTimeout(livePlaybackTimer); livePlaybackTimer = 0; }
-    detailVideo.onload = null;
-    detailVideo.onerror = null;
+    try { detailVideo.pause(); } catch (err) {}
     detailVideo.removeAttribute('src');
+    try { detailVideo.load(); } catch (err) {}
     detailPhotoShell.classList.remove('video-playing');
     detailLiveChip.classList.remove('playing');
     detailLiveChip.hidden = true;
@@ -480,32 +508,21 @@
   function playLiveOnce(no) {
     const p = photoByNo(no);
     if (!p || !p.live || activeView !== 'detail' || currentDetailNo !== no) return;
-    if (livePlaybackTimer) { clearTimeout(livePlaybackTimer); livePlaybackTimer = 0; }
     detailPhotoShell.classList.remove('video-playing');
     detailLiveChip.classList.remove('playing');
-    const start = () => {
-      if (activeView !== 'detail' || currentDetailNo !== no) return;
+    try { detailVideo.currentTime = 0; } catch (err) {}
+    const promise = detailVideo.play();
+    const onPlaying = () => {
+      if (activeView !== 'detail' || currentDetailNo !== no) { detailVideo.pause(); return; }
       detailPhotoShell.classList.add('video-playing');
       detailLiveChip.classList.add('playing');
       liveRegion.textContent = '第' + no + '张实况照片开始播放。';
-      livePlaybackTimer = window.setTimeout(() => {
-        if (activeView === 'detail' && currentDetailNo === no) {
-          detailPhotoShell.classList.remove('video-playing');
-          detailLiveChip.classList.remove('playing');
-        }
-      }, Math.round((p.liveDuration || 2.8) * 1000));
     };
-    detailVideo.onload = start;
-    detailVideo.onerror = () => {
+    if (promise && promise.then) promise.then(onPlaying).catch(() => {
       detailPhotoShell.classList.remove('video-playing');
       detailLiveChip.classList.remove('playing');
-    };
-    detailVideo.removeAttribute('src');
-    requestAnimationFrame(() => {
-      if (activeView !== 'detail' || currentDetailNo !== no) return;
-      detailVideo.src = p.live;
-      if (detailVideo.complete && detailVideo.naturalWidth) start();
     });
+    else onPlaying();
   }
 
   function renderDetail(no) {
@@ -534,7 +551,18 @@
     resetLiveVideo();
     if (p.live) {
       detailLiveChip.hidden = false;
-      livePlaybackTimer = window.setTimeout(() => playLiveOnce(no), 420);
+      const seq = ++liveLoadSeq;
+      getLiveBlobUrl(p.live).then(url => {
+        if (seq !== liveLoadSeq || activeView !== 'detail' || currentDetailNo !== no) return;
+        detailVideo.src = url;
+        detailVideo.muted = true;
+        detailVideo.playsInline = true;
+        detailVideo.load();
+        livePlaybackTimer = window.setTimeout(() => playLiveOnce(no), 40);
+      }).catch(() => {
+        detailPhotoShell.classList.remove('video-playing');
+        detailLiveChip.classList.remove('playing');
+      });
       detailBottomHint.textContent = '进入详情自动播放一次实况，轻点照片可重播 · 静音播放';
     }
     [no - 1, no + 1].forEach(n => {
@@ -574,6 +602,10 @@
     const p = photoByNo(currentDetailNo);
     if (p && p.live) playLiveOnce(currentDetailNo);
   });
+  detailVideo.addEventListener('ended', () => {
+    detailPhotoShell.classList.remove('video-playing');
+    detailLiveChip.classList.remove('playing');
+  });
   timelineList.addEventListener('ended', (e) => {
     const video = e.target.closest('.entry-live-video');
     if (video) {
@@ -607,7 +639,8 @@
   (function initDust() {
     let seed = 20261231;
     const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-    for (let i = 0; i < 58; i++) {
+    const dustCount = window.innerWidth < 600 ? 32 : 58;
+    for (let i = 0; i < dustCount; i++) {
       const warm = rnd();
       const sparkle = i % 7 === 0;
       dustParticles.push({
@@ -632,7 +665,7 @@
     const host = canvas.parentElement;
     const w = host.clientWidth || 430;
     const h = host.clientHeight || 932;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 600 ? 1.25 : 2);
     const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     if (canvas.width !== pw || canvas.height !== ph) {
       canvas.width = pw;
@@ -653,7 +686,8 @@
     ctx.clearRect(0, 0, w, h);
 
     // Bigger, warmer bokeh spots in the background.
-    for (let i = 0; i < 11; i++) {
+    const bokehCount = window.innerWidth < 600 ? 6 : 11;
+    for (let i = 0; i < bokehCount; i++) {
       const p = dustParticles[(i * 5 + 3) % dustParticles.length];
       const y = ((p.y + time * p.speed * .55) % 1.12) - .06;
       const x = p.x + Math.sin(time * p.sway * .55 + p.phase) * p.drift * 1.35;
@@ -704,8 +738,12 @@
     ctx.shadowBlur = 0;
   }
 
+  let dustLast = 0;
   function dustLoop(now) {
-    drawDustFrame(dustReduced ? 4.2 : now / 1000);
+    if (!dustLast || now - dustLast >= 32) {
+      drawDustFrame(dustReduced ? 4.2 : now / 1000);
+      dustLast = now;
+    }
     if (!dustReduced) requestAnimationFrame(dustLoop);
   }
   requestAnimationFrame(dustLoop);

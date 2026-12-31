@@ -144,6 +144,13 @@
     position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:4;
     filter:drop-shadow(0 28px 28px rgba(0,0,0,.4));
   }
+  .tree-star-link{
+    position:absolute;z-index:12;left:50%;top:1.8%;width:18%;aspect-ratio:1;transform:translateX(-50%);
+    border-radius:50%;pointer-events:auto;touch-action:manipulation;cursor:pointer;outline:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tree-star-link:after{content:"";position:absolute;inset:18%;border-radius:50%;border:1px solid transparent;transition:border-color .2s ease,box-shadow .2s ease}
+  .tree-star-link:active:after,.tree-star-link:focus-visible:after{border-color:rgba(255,225,160,.72);box-shadow:0 0 18px rgba(247,209,138,.48)}
   .tree-sheen{
     position:absolute;inset:0;z-index:5;pointer-events:none;mix-blend-mode:screen;opacity:.55;
     background:radial-gradient(ellipse 22% 48% at var(--sheen-x,50%) 48%,rgba(214,236,196,.14),transparent 72%);
@@ -411,6 +418,12 @@
     .card-title{margin-bottom:4px}
   }
 
+  @media (max-width:600px){
+    .backdrop-svg,.grain{display:none}
+    .light{filter:none!important;animation-duration:3.4s}
+    .snowflake{filter:none}
+  }
+
   /* 桌面端保持同一风格，方便在电脑上预览 */
   @media (min-width:900px) and (min-height:700px){
     .backdrop-svg{display:none}
@@ -534,6 +547,7 @@
         <circle cx="-8" cy="-11" r="4" fill="#fff9df" opacity=".72"/>
       </g>
     </svg>
+    <a class="tree-star-link" id="treeStarLink" href="./album/" aria-label="点击树顶星星，翻看我们的52个瞬间" title="点星星，翻看我们的52个瞬间"></a>
     <div class="tree-sheen" id="treeSheen" aria-hidden="true"></div>
     <div class="decor-layer" id="decorLayer" aria-hidden="true"></div>
     <div class="gift-orbit" id="giftOrbit"></div>
@@ -634,6 +648,7 @@
   };
 
   const stage = document.getElementById('treeStage');
+  const treeStarLink = document.getElementById('treeStarLink');
   const giftOrbit = document.getElementById('giftOrbit');
   const decorLayer = document.getElementById('decorLayer');
   const treeSheen = document.getElementById('treeSheen');
@@ -763,6 +778,14 @@
       }
       this.noiseBuffer = buffer;
       return true;
+    }
+
+    unlock() {
+      if (!this.ensure()) return false;
+      try {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx.state === 'running';
+      } catch (err) { return false; }
     }
 
     midi(note) { return 440 * Math.pow(2, (note - 69) / 12); }
@@ -1014,21 +1037,26 @@
         // 基础暖色铺底
         this.pad(barStart, chord, 4 * beat * 1.04, 0.017, 'pad', 0.32);
 
-        // 第 1 层：低音与节拍支撑
-        this.bell(barStart, chord[0], 1.25 * beat, 0.032, 0, false, 'bass');
-        this.bell(barStart + 2 * beat, chord[1], 1.1 * beat, 0.022, 0.14, false, 'bass');
-
-        // 第 2 层：高音小铃；第 3 层：雪橇铃；第 4 层：暖色弦乐；第 5 层：星光高音
-        for (let k = 0; k < 4; k++) {
-          const t = barStart + (k + 0.5) * beat;
-          const highNote = chord[arp[k] % chord.length] + 12;
-          this.bell(t, highNote, 0.3, 0.025, k % 2 === 0 ? -0.24 : 0.24, false, 'twinkle');
-          this.sleigh(t, 0.008 + (k % 2) * 0.003, k % 2 === 0 ? -0.28 : 0.28, 'sleigh');
+        // 只为已经点亮的层创建节点，手机上不再空跑整套编曲。
+        if (this.level >= 1) {
+          this.bell(barStart, chord[0], 1.25 * beat, 0.032, 0, false, 'bass');
+          this.bell(barStart + 2 * beat, chord[1], 1.1 * beat, 0.022, 0.14, false, 'bass');
         }
-
-        this.pad(barStart, [chord[0], chord[1]], 4 * beat * 1.06, 0.017, 'strings', 0.55);
-        this.bell(barStart, chord[2] + 24, 0.48, 0.024, -0.14, false, 'sparkle');
-        this.bell(barStart + 2.5 * beat, chord[1] + 24, 0.42, 0.019, 0.2, false, 'sparkle');
+        if (this.level >= 2 || this.level >= 3) {
+          for (let k = 0; k < 4; k++) {
+            const t = barStart + (k + 0.5) * beat;
+            if (this.level >= 2) {
+              const highNote = chord[arp[k] % chord.length] + 12;
+              this.bell(t, highNote, 0.3, 0.025, k % 2 === 0 ? -0.24 : 0.24, false, 'twinkle');
+            }
+            if (this.level >= 3) this.sleigh(t, 0.008 + (k % 2) * 0.003, k % 2 === 0 ? -0.28 : 0.28, 'sleigh');
+          }
+        }
+        if (this.level >= 4) this.pad(barStart, [chord[0], chord[1]], 4 * beat * 1.06, 0.017, 'strings', 0.55);
+        if (this.level >= 5) {
+          this.bell(barStart, chord[2] + 24, 0.48, 0.024, -0.14, false, 'sparkle');
+          this.bell(barStart + 2.5 * beat, chord[1] + 24, 0.42, 0.019, 0.2, false, 'sparkle');
+        }
       }
     }
   }
@@ -1048,6 +1076,7 @@
   }
   function startMusicFromGesture() {
     if (!musicWanted || music.playing || !music.supported()) return;
+    music.unlock();
     music.start();
   }
   musicToggle.addEventListener('click', async (e) => {
@@ -1057,12 +1086,14 @@
       music.stop();
     } else {
       musicWanted = true;
+      music.unlock();
       const started = await music.start();
       if (!started) music.stop();
     }
   });
   // 自动播放被浏览器阻止时，页面任意位置的首次触摸或按键都会立即恢复音乐。
-  document.addEventListener('pointerdown', () => { startMusicFromGesture(); }, { capture: true, passive: true });
+  document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('#musicToggle')) return; startMusicFromGesture(); }, { capture: true, passive: true });
+  document.addEventListener('touchend', (e) => { if (e.target.closest && e.target.closest('#musicToggle')) return; startMusicFromGesture(); }, { capture: true, passive: true });
   window.addEventListener('keydown', () => { startMusicFromGesture(); }, true);
   let musicBloomTimer = 0;
   function pulseMusicGrowth() {
@@ -1360,7 +1391,8 @@
     const root = document.getElementById('snowField');
     let seed = 2501;
     const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-    for (let i = 0; i < 20; i++) {
+    const snowCount = window.innerWidth < 600 ? 10 : 20;
+    for (let i = 0; i < snowCount; i++) {
       const f = document.createElement('i');
       f.className = 'snowflake';
       const size = 1.4 + rnd() * 2.3;
@@ -1752,6 +1784,7 @@
     dragMoved = false;
   }
 
+  treeStarLink.addEventListener('pointerdown', (e) => { e.stopPropagation(); startMusicFromGesture(); });
   stage.addEventListener('pointerdown', onPointerDown);
   stage.addEventListener('pointermove', onPointerMove, { passive: false });
   stage.addEventListener('pointerup', (e) => finishPointer(e, false));
