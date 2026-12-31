@@ -743,7 +743,7 @@
 
   let dustLast = 0;
   function dustLoop(now) {
-    if (!dustLast || now - dustLast >= 32) {
+    if (!window.__albumEntryOpen && (!dustLast || now - dustLast >= 32)) {
       drawDustFrame(dustReduced ? 4.2 : now / 1000);
       dustLast = now;
     }

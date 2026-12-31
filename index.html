@@ -298,6 +298,7 @@
   .message-card.is-secret .card-quote{width:100%;min-height:0}
 
   /* 周年纪念卡：全屏预览，可长按保存或按钮下载 */
+  .keepsake-backdrop,.keepsake-reopen{display:none!important}
   .keepsake-backdrop{
     position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;
     padding:calc(var(--safe-top) + 14px) 16px calc(var(--safe-bottom) + 14px);
@@ -589,7 +590,6 @@
     <div class="keepsake-actions">
       <span class="keepsake-hint">长按图片可保存到相册</span>
       <button class="save-keepsake" id="saveKeepsake" type="button">保存纪念卡</button>
-      <a class="album-link" id="albumLink" href="./album/">翻看我们的 52 个瞬间 →</a>
     </div>
   </div>
   <button class="keepsake-reopen" id="keepsakeReopen" type="button" hidden><span>✦</span><span>查看周年纪念卡</span></button>
@@ -2100,7 +2100,6 @@
     cardCount.textContent = '∞';
     music.duck(true);
     showDialog();
-    prepareKeepsake().catch(() => {});
     liveRegion.textContent = '所有密语都已收好。一周年快乐，圣诞快乐。';
   }
 
@@ -2144,7 +2143,7 @@
     animateLifts(420);
     if (wasFinale) {
       document.getElementById('app').classList.add('all-revealed');
-      pendingFinaleTimer = window.setTimeout(() => openKeepsake(keepsakeReopen), reduceMotion ? 30 : 280);
+      window.setTimeout(() => stage.focus({ preventScroll: true }), 0);
       return;
     }
     if (lastFocus && lastFocus.focus && document.contains(lastFocus)) {

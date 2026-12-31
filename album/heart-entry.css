@@ -1,0 +1,36 @@
+/* ---------- Heart photo-cloud entry (first approved layout) ---------- */
+.heart-entry{position:absolute;z-index:90;inset:0;overflow:hidden;background:#040d0b;cursor:pointer;opacity:1;visibility:visible;transition:opacity .62s ease,transform .72s var(--ease),visibility 0s linear 0s;-webkit-tap-highlight-color:transparent}
+.heart-entry.is-leaving{opacity:0;transform:scale(1.035);pointer-events:none;visibility:hidden;transition:opacity .62s ease,transform .72s var(--ease),visibility 0s linear .72s}
+.heart-entry[hidden]{display:none}
+.heart-entry-inner{position:absolute;left:50%;top:50%;width:430px;height:932px;transform:translate(-50%,-50%) scale(var(--heart-scale,1));transform-origin:center center;overflow:hidden;isolation:isolate;background:
+  radial-gradient(circle at 50% 40%,rgba(36,94,76,.7) 0%,rgba(13,48,38,.55) 35%,transparent 68%),
+  radial-gradient(circle at 50% 94%,rgba(226,179,102,.10) 0%,transparent 34%),
+  linear-gradient(160deg,#0d3128 0%,#071c17 56%,#040d0b 100%)}
+.heart-entry-inner:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 59%,rgba(0,0,0,.32),transparent 56%),linear-gradient(90deg,rgba(1,8,6,.34),transparent 25%,transparent 75%,rgba(1,8,6,.34))}
+.heart-stars{position:absolute;inset:0;z-index:1;pointer-events:none}
+.heart-speck{position:absolute;border-radius:50%;background:#f4d390;box-shadow:0 0 8px rgba(245,207,125,.65);opacity:.3}
+.heart-header{position:absolute;z-index:8;left:26px;right:26px;top:38px;text-align:center;pointer-events:none}
+.heart-eyebrow{font-size:7.5px;font-weight:600;letter-spacing:.24em;color:rgba(238,205,139,.8);white-space:nowrap}
+.heart-eyebrow:before,.heart-eyebrow:after{content:"";display:inline-block;width:22px;height:1px;vertical-align:middle;margin:0 8px;background:linear-gradient(90deg,transparent,rgba(231,196,124,.75))}
+.heart-eyebrow:after{transform:scaleX(-1)}
+.heart-header h2{margin:12px 0 0;font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:24px;line-height:1.25;letter-spacing:.12em;font-weight:500;color:#fff7e6;text-shadow:0 8px 26px rgba(0,0,0,.4)}
+.heart-header h2 em{font-style:normal;color:var(--gold-soft)}
+.heart-sub{margin-top:7px;font-family:Georgia,"Times New Roman",serif;font-size:7.5px;letter-spacing:.28em;color:rgba(245,225,190,.42)}
+.heart-wrap{position:absolute;z-index:4;left:0;top:185px;width:430px;height:445px;pointer-events:none}
+.heart-halo{position:absolute;left:50%;top:50%;width:404px;height:410px;transform:translate(-50%,-50%);filter:blur(20px);opacity:.66;mix-blend-mode:screen}
+.heart-core{position:absolute;left:50%;top:50%;width:330px;height:330px;transform:translate(-50%,-49%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,228,164,.20) 0%,rgba(112,179,142,.11) 38%,transparent 72%);filter:blur(2px)}
+.heart-cloud{position:absolute;inset:0;z-index:3}
+.heart-cloud .photo-card{position:absolute;left:0;top:0;margin:0;padding:3px;border-radius:4.5px;background:#fff6e6;border:1px solid rgba(255,248,225,.8);box-shadow:0 8px 16px rgba(0,0,0,.34),0 2px 4px rgba(0,0,0,.25);transform-origin:50% 50%;overflow:hidden}
+.heart-cloud .photo-card img{display:block;width:100%;height:auto;border-radius:2px;background:#0c2c24;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.heart-cloud .photo-card:after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(145deg,rgba(255,225,158,var(--tint,.12)),rgba(8,42,33,var(--shade,.12)) 74%);mix-blend-mode:soft-light;pointer-events:none}
+.heart-cloud .depth-0{z-index:20;opacity:.74;filter:brightness(.66) saturate(.78) blur(.55px)}
+.heart-cloud .depth-1{z-index:60;opacity:.9;filter:brightness(.86) saturate(.9) blur(.25px)}
+.heart-cloud .depth-2{z-index:120;opacity:1;filter:brightness(1.02) saturate(1.02);box-shadow:0 10px 20px rgba(0,0,0,.4),0 2px 5px rgba(0,0,0,.25),0 0 14px rgba(238,195,106,.12)}
+.heart-aura{position:absolute;left:50%;top:50%;width:235px;height:235px;transform:translate(-50%,-48%);border-radius:50%;z-index:5;pointer-events:none;background:radial-gradient(circle,rgba(255,232,174,.12),rgba(245,201,116,.04) 42%,transparent 70%);mix-blend-mode:screen}
+.heart-entry .heart-hint{position:absolute;z-index:10;left:50%;top:666px;transform:translateX(-50%);height:44px;padding:0 20px 0 16px;border-radius:999px;border:1px solid rgba(241,208,145,.52);background:rgba(7,28,23,.74);display:inline-flex;align-items:center;gap:9px;color:var(--gold-soft);font-family:"Songti SC","STSong",serif;font-size:11px;font-weight:600;letter-spacing:.09em;white-space:nowrap;box-shadow:0 12px 28px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.heart-entry .heart-hint:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.heart-entry .heart-hint .star{color:var(--gold);font-size:14px;text-shadow:0 0 10px rgba(231,196,124,.75)}
+.heart-entry .heart-hint i{display:block;width:4px;height:4px;border-radius:50%;background:rgba(247,220,160,.7)}
+.heart-entry .heart-hint .arrow{font-family:Georgia,serif;font-size:15px;line-height:1;color:var(--gold-soft);opacity:.9}
+.heart-foot{position:absolute;z-index:9;left:0;right:0;top:748px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:7px;letter-spacing:.26em;color:rgba(247,231,200,.35)}
+.heart-bottom-glow{position:absolute;z-index:2;left:50%;top:700px;width:340px;height:180px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(231,196,124,.08),transparent 68%);filter:blur(8px);pointer-events:none}

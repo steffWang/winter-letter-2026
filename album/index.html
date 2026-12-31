@@ -7,7 +7,8 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>这一年，和你... · 照片云预览</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="album.css?v=share9">
+<link rel="stylesheet" href="album.css?v=share10">
+<link rel="stylesheet" href="heart-entry.css?v=heart1">
 </head>
 <body>
 <div class="album-app" id="albumApp">
@@ -107,10 +108,46 @@
     </div>
     <div class="detail-bottom-hint" id="detailBottomHint">点照片两侧或左右滑动，继续看下一个瞬间</div>
   </section>
+  <!-- 爱心照片云入口：星星进入后先看它，再点一下进入时间轴 -->
+  <section class="heart-entry" id="heartEntry" tabindex="0" aria-label="爱心照片云入口：轻触照片云，打开我们的这一年">
+    <div class="heart-entry-inner" id="heartEntryInner">
+      <div class="heart-stars" id="heartStars" aria-hidden="true"></div>
+      <header class="heart-header">
+        <div class="heart-eyebrow">OUR FIRST ANNIVERSARY · 52 MOMENTS</div>
+        <h2>这一年，和你<em>...</em></h2>
+        <div class="heart-sub">ONE YEAR · ONE LITTLE UNIVERSE</div>
+      </header>
+      <div class="heart-wrap" aria-hidden="true">
+        <svg class="heart-halo" viewBox="0 0 404 410" aria-hidden="true">
+          <defs>
+            <linearGradient id="heartHaloGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f5d28d" stop-opacity=".62"/>
+              <stop offset=".42" stop-color="#b88e54" stop-opacity=".30"/>
+              <stop offset="1" stop-color="#1e8a6a" stop-opacity=".28"/>
+            </linearGradient>
+            <radialGradient id="heartHaloCore" cx="50%" cy="42%" r="60%">
+              <stop offset="0" stop-color="#fff0c6" stop-opacity=".46"/>
+              <stop offset=".58" stop-color="#6ab797" stop-opacity=".16"/>
+              <stop offset="1" stop-color="#062019" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <path id="heartHaloPath" fill="url(#heartHaloGrad)"/>
+          <ellipse cx="202" cy="182" rx="130" ry="124" fill="url(#heartHaloCore)"/>
+        </svg>
+        <div class="heart-core"></div>
+        <div class="heart-cloud" id="heartCloud"></div>
+        <div class="heart-aura"></div>
+      </div>
+      <div class="heart-bottom-glow" aria-hidden="true"></div>
+      <button class="heart-hint" id="heartEntryHint" type="button"><span class="star">✦</span><span>轻触照片云</span><i></i><span>打开我们的这一年</span><span class="arrow">→</span></button>
+      <div class="heart-foot">OUR FIRST YEAR · MADE OF LITTLE DAYS</div>
+    </div>
+  </section>
   <audio id="bgm" src="audio/yujian.m4a?v=1" preload="metadata" playsinline></audio>
 </div>
 <div class="sr-only" id="liveRegion" aria-live="polite"></div>
-<script src="album-data.js?v=share9"></script>
-<script src="album.js?v=share9"></script>
+<script src="album-data.js?v=share10"></script>
+<script src="heart-entry.js?v=heart1"></script>
+<script src="album.js?v=share10"></script>
 </body>
 </html>
