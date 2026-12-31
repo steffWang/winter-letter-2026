@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xiaoyibao-gift-v2';
+const CACHE_NAME = 'xiaoyibao-gift-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -28,6 +28,11 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  // Let the album and all media/range requests go straight to the network or CDN.
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/album/')) return;
+  if (event.request.headers.has('range')) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {
