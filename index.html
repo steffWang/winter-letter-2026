@@ -323,7 +323,7 @@
   .keepsake-backdrop.ready .keepsake-loading{opacity:0;visibility:hidden}
   .keepsake-spinner{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(231,196,124,.22);border-top-color:var(--gold);animation:keepsakeSpin .9s linear infinite}
   @keyframes keepsakeSpin{to{transform:rotate(360deg)}}
-  .keepsake-actions{flex:none;width:100%;max-width:460px;margin:0 auto;padding-top:8px;display:flex;align-items:center;justify-content:center;gap:12px}
+  .keepsake-actions{flex:none;width:100%;max-width:460px;margin:0 auto;padding-top:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px}
   .keepsake-hint{font-family:"Songti SC","STSong",serif;font-size:10px;letter-spacing:.06em;color:rgba(247,232,202,.58);white-space:nowrap}
   .save-keepsake{
     height:38px;padding:0 18px;border:1px solid rgba(255,240,196,.65);border-radius:999px;cursor:pointer;
@@ -332,6 +332,13 @@
   }
   .save-keepsake:active{transform:scale(.97)}
   .save-keepsake:focus-visible{outline:2px solid #fff0c5;outline-offset:3px}
+  .album-link{
+    height:38px;padding:0 18px;border:1px solid rgba(231,196,124,.5);border-radius:999px;cursor:pointer;
+    display:inline-flex;align-items:center;text-decoration:none;background:rgba(8,27,22,.78);color:var(--gold-soft);
+    font-size:11px;font-weight:700;letter-spacing:.08em;box-shadow:0 8px 20px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.07);white-space:nowrap;
+  }
+  .album-link:active{transform:scale(.97)}
+  .album-link:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .keepsake-reopen{
     position:absolute;z-index:18;left:50%;bottom:calc(var(--safe-bottom) + 20px);transform:translateX(-50%);
     height:38px;padding:0 17px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;cursor:pointer;
@@ -383,7 +390,7 @@
     .keepsake-close{width:30px;height:30px}
     .keepsake-stage{padding:6px 0}
     .keepsake-actions{padding-top:5px}
-    .save-keepsake{height:34px;padding:0 15px;font-size:10px}
+    .save-keepsake,.album-link{height:34px;padding:0 15px;font-size:10px}
     .card-top{margin-bottom:5px}
     .card-quote{font-size:17.5px;line-height:1.5;min-height:78px}
     .card-foot{margin-top:8px;padding-top:7px}
@@ -568,6 +575,7 @@
     <div class="keepsake-actions">
       <span class="keepsake-hint">长按图片可保存到相册</span>
       <button class="save-keepsake" id="saveKeepsake" type="button">保存纪念卡</button>
+      <a class="album-link" id="albumLink" href="./album/">翻看我们的 52 个瞬间 →</a>
     </div>
   </div>
   <button class="keepsake-reopen" id="keepsakeReopen" type="button" hidden><span>✦</span><span>查看周年纪念卡</span></button>
@@ -664,6 +672,7 @@
       this.layers = null;
       this.level = 0;
       this.playing = false;
+      this.startPromise = null;
       this.timer = 0;
       this.nextLoopStart = 0;
       this.volume = .78;
@@ -784,36 +793,42 @@
     }
 
     async start() {
-      if (!this.ensure()) return false;
-      try {
-        if (this.ctx.state === 'suspended') await this.ctx.resume();
-      } catch (err) { return false; }
       if (this.playing) return true;
+      if (this.startPromise) return this.startPromise;
+      this.startPromise = (async () => {
+        if (!this.ensure()) return false;
+        try {
+          if (this.ctx.state === 'suspended') await this.ctx.resume();
+        } catch (err) { return false; }
+        if (this.playing) return true;
 
-      if (this.session) {
-        try { this.session.disconnect(); } catch (err) {}
-      }
-      const ctx = this.ctx;
-      this.session = ctx.createGain();
-      this.session.gain.value = 1;
-      this.session.connect(this.input);
+        if (this.session) {
+          try { this.session.disconnect(); } catch (err) {}
+        }
+        const ctx = this.ctx;
+        this.session = ctx.createGain();
+        this.session.gain.value = 1;
+        this.session.connect(this.input);
 
-      // 每一层都是独立增益总线：打开礼物时只淡入新声部，音乐不会从头重播。
-      this.layers = {};
-      ['melody', 'pad', 'bass', 'twinkle', 'sleigh', 'strings', 'sparkle', 'feedback'].forEach((name) => {
-        const gain = ctx.createGain();
-        gain.gain.value = this.layerTarget(name, this.level);
-        gain.connect(this.session);
-        this.layers[name] = gain;
-      });
+        // 每一层都是独立增益总线：打开礼物时只淡入新声部，音乐不会从头重播。
+        this.layers = {};
+        ['melody', 'pad', 'bass', 'twinkle', 'sleigh', 'strings', 'sparkle', 'feedback'].forEach((name) => {
+          const gain = ctx.createGain();
+          gain.gain.value = this.layerTarget(name, this.level);
+          gain.connect(this.session);
+          this.layers[name] = gain;
+        });
 
-      this.playing = true;
-      this.nextLoopStart = ctx.currentTime + 0.09;
-      this.tick();
-      this.timer = window.setInterval(() => this.tick(), 280);
-      this.scheduleMaster(0.5);
-      this.onState(true, true);
-      return true;
+        this.playing = true;
+        this.nextLoopStart = ctx.currentTime + 0.09;
+        this.tick();
+        this.timer = window.setInterval(() => this.tick(), 280);
+        this.scheduleMaster(0.5);
+        this.onState(true, true);
+        return true;
+      })();
+      try { return await this.startPromise; }
+      finally { this.startPromise = null; }
     }
 
     stop() {
@@ -1046,6 +1061,9 @@
       if (!started) music.stop();
     }
   });
+  // 自动播放被浏览器阻止时，页面任意位置的首次触摸或按键都会立即恢复音乐。
+  document.addEventListener('pointerdown', () => { startMusicFromGesture(); }, { capture: true, passive: true });
+  window.addEventListener('keydown', () => { startMusicFromGesture(); }, true);
   let musicBloomTimer = 0;
   function pulseMusicGrowth() {
     clearTimeout(musicBloomTimer);
@@ -2128,6 +2146,11 @@
   buildSnow();
   syncLayout();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestSync);
+
+  // 先尝试自动播放；若手机浏览器要求用户手势，startPromise 会等待首次触摸后继续。
+  window.setTimeout(() => {
+    if (musicWanted && !music.playing && music.supported()) music.start();
+  }, 140);
 
   // 添加到主屏幕后以独立全屏 App 运行，并在断网时也能打开。
   if ((location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && 'serviceWorker' in navigator) {
