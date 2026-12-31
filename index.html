@@ -601,6 +601,10 @@
 <script>
 (() => {
   'use strict';
+  // iPhone 使用播放会话，避免静音键/网页音频会话把背景音乐一直锁在 suspended。
+  if (navigator.audioSession) {
+    try { navigator.audioSession.type = 'playback'; } catch (err) {}
+  }
 
   /* ============================================================
      可编辑内容区
@@ -781,10 +785,14 @@
     }
 
     unlock() {
+      if (!this.supported()) return false;
+      if (this.ctx && this.ctx.state === 'closed') {
+        this.ctx = this.master = this.input = this.session = this.noiseBuffer = this.layers = null;
+      }
       if (!this.ensure()) return false;
       try {
-        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-        return this.ctx.state === 'running';
+        if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+        return true;
       } catch (err) { return false; }
     }
 
@@ -2180,8 +2188,13 @@
   syncLayout();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestSync);
 
-  // 先尝试自动播放；若手机浏览器要求用户手势，startPromise 会等待首次触摸后继续。
+  // 手机端不预创建 AudioContext：等首次真实手势时同步创建并 resume，避免被系统锁死。
+  const needsAudioGesture = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints || 0) > 0;
   window.setTimeout(() => {
+    if (needsAudioGesture) {
+      if (musicWanted && !music.playing) musicToggle.classList.add('is-armed');
+      return;
+    }
     if (musicWanted && !music.playing && music.supported()) music.start();
   }, 140);
 

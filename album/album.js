@@ -1,5 +1,8 @@
 (() => {
   'use strict';
+  if (navigator.audioSession) {
+    try { navigator.audioSession.type = 'playback'; } catch (err) {}
+  }
   const DATA = window.ALBUM_DATA;
   if (!DATA || !Array.isArray(DATA.photos)) return;
   const PHOTOS = DATA.photos;
